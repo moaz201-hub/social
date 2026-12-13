@@ -1,0 +1,106 @@
+<div class="max-w-2xl mx-auto space-y-5">
+
+  <a routerLink="/home" class="inline-block text-sm text-blue-600 font-medium hover:underline">← Back to Feed</a>
+
+  @if (isLoad && !onePost) {
+    <div class="text-center py-10 text-slate-500 text-sm">Loading post...</div>
+  }
+
+  @if (onePost) {
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-3">
+          <img [src]="onePost.user?.photo || 'https://ui-avatars.com/api/?name=' + (onePost.user?.name || 'U')"
+            class="w-11 h-11 rounded-full object-cover border border-slate-200" alt="user">
+          <div>
+            <div class="font-semibold text-slate-800">{{ onePost.user?.name || 'User' }}</div>
+            <div class="text-xs text-slate-400">{{ onePost.createdAt | date:'medium' }}</div>
+          </div>
+        </div>
+
+        @if (isOwnPost()) {
+          <div class="flex gap-3 text-xs">
+            <button (click)="startEditPost()" class="text-blue-600 hover:underline font-medium">Edit</button>
+            <button (click)="delPost()" class="text-red-600 hover:underline font-medium">Delete</button>
+          </div>
+        }
+      </div>
+
+      @if (editMode) {
+        <div class="space-y-3 bg-slate-50 p-3 rounded-xl border border-slate-200 mb-3">
+          <textarea [(ngModel)]="editBody" rows="3"
+            class="w-full p-2.5 rounded-lg border border-slate-300 text-sm"></textarea>
+          <div class="flex items-center justify-between">
+            <input type="file" accept="image/*" (change)="onPostImg($event)" class="text-xs text-slate-500">
+            <div class="flex gap-2">
+              <button (click)="editMode = false" class="px-3 py-1.5 rounded-lg text-xs bg-slate-200">Cancel</button>
+              <button (click)="savePost()" class="px-3 py-1.5 rounded-lg text-xs bg-blue-600 text-white font-semibold">Save</button>
+            </div>
+          </div>
+        </div>
+      } @else {
+        @if (onePost.body) {
+          <p class="text-slate-800 text-base whitespace-pre-line mb-3">{{ onePost.body }}</p>
+        }
+        @if (onePost.image) {
+          <img [src]="onePost.image" class="w-full max-h-[450px] object-cover rounded-xl border border-slate-100" alt="post">
+        }
+      }
+
+    </div>
+
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <h2 class="font-semibold text-slate-800 text-sm">Comments ({{ cmts.length }})</h2>
+
+      <form (ngSubmit)="addCmt()" class="flex gap-2">
+        <input type="text" [(ngModel)]="cmtTxt" name="cmtTxt" placeholder="Write a comment..."
+          class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button type="submit" [disabled]="addingCmt"
+          class="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2 rounded-xl">
+          {{ addingCmt ? '...' : 'Send' }}
+        </button>
+      </form>
+
+      @if (cmts.length === 0) {
+        <p class="text-xs text-slate-400 text-center py-4">No comments yet. Be the first!</p>
+      }
+
+      <div class="space-y-3">
+        @for (c of cmts; track c._id || c.id) {
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="flex items-center justify-between mb-1">
+              <div class="flex items-center gap-2">
+                <img [src]="c.commentCreator?.photo || c.user?.photo || 'https://ui-avatars.com/api/?name=' + (c.commentCreator?.name || c.user?.name || 'U')"
+                  class="w-7 h-7 rounded-full object-cover" alt="c">
+                <span class="font-semibold text-xs text-slate-800">{{ c.commentCreator?.name || c.user?.name || 'User' }}</span>
+                <span class="text-[11px] text-slate-400">{{ c.createdAt | date:'short' }}</span>
+              </div>
+
+              @if (isOwnCmt(c)) {
+                <div class="flex gap-2 text-xs">
+                  <button (click)="startEditCmt(c)" class="text-blue-600 hover:underline">Edit</button>
+                  <button (click)="delCmt(c._id || c.id)" class="text-red-600 hover:underline">Delete</button>
+                </div>
+              }
+            </div>
+
+            @if (editCId === (c._id || c.id)) {
+              <div class="flex gap-2 mt-2">
+                <input type="text" [(ngModel)]="editCTxt"
+                  class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                <button (click)="saveCmt(c._id || c.id)" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs">Save</button>
+                <button (click)="cancelCmt()" class="px-3 py-1.5 bg-slate-200 rounded-lg text-xs">Cancel</button>
+              </div>
+            } @else {
+              <p class="text-sm text-slate-700 pl-9">{{ c.content }}</p>
+            }
+          </div>
+        }
+      </div>
+
+    </div>
+  }
+
+</div>

@@ -1,0 +1,92 @@
+<div class="max-w-2xl mx-auto space-y-5">
+
+  @if (me) {
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col sm:flex-row items-center gap-5">
+      <div class="relative">
+        <img [src]="me.photo || 'https://ui-avatars.com/api/?name=' + (me.name || 'U')"
+          class="w-24 h-24 rounded-full object-cover border-2 border-blue-100" alt="profile">
+        <label class="absolute bottom-0 right-0 bg-blue-600 text-white text-[11px] px-2 py-1 rounded-full cursor-pointer hover:bg-blue-700">
+          {{ upPic ? '...' : 'Edit' }}
+          <input type="file" accept="image/*" (change)="onPicPick($event)" class="hidden">
+        </label>
+      </div>
+
+      <div class="flex-1 text-center sm:text-left">
+        <h1 class="text-xl font-bold text-slate-800">{{ me.name }}</h1>
+        <p class="text-sm text-slate-500">{{ me.email }}</p>
+        <div class="flex flex-wrap justify-center sm:justify-start gap-2 mt-2 text-xs text-slate-500">
+          @if (me.gender) {
+            <span class="bg-slate-100 px-2.5 py-1 rounded-lg capitalize">{{ me.gender }}</span>
+          }
+          @if (me.dateOfBirth) {
+            <span class="bg-slate-100 px-2.5 py-1 rounded-lg">{{ me.dateOfBirth | date:'mediumDate' }}</span>
+          }
+        </div>
+      </div>
+
+      <a routerLink="/change-password"
+        class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+        Change Password
+      </a>
+    </div>
+  }
+
+
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+    <textarea [(ngModel)]="txt" rows="2" placeholder="Share something on your profile..."
+      class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+    <div class="flex items-center justify-between mt-3">
+      <input type="file" accept="image/*" (change)="onPostFile($event)" class="text-xs text-slate-500">
+      <button (click)="addPost()" [disabled]="posting"
+        class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">
+        {{ posting ? 'Posting...' : 'Post' }}
+      </button>
+    </div>
+  </div>
+
+
+  <h2 class="text-sm font-semibold text-slate-600 px-1">My Posts ({{ myPosts.length }})</h2>
+
+  @if (isLoad) {
+    <div class="text-center py-8 text-slate-500 text-sm">Loading your posts...</div>
+  }
+
+  @for (p of myPosts; track p._id || p.id) {
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs text-slate-400">{{ p.createdAt | date:'medium' }}</span>
+        <div class="flex gap-3 text-xs">
+          <button (click)="startEdit(p)" class="text-blue-600 hover:underline font-medium">Edit</button>
+          <button (click)="delPost(p._id || p.id)" class="text-red-600 hover:underline font-medium">Delete</button>
+        </div>
+      </div>
+
+      @if (editId === (p._id || p.id)) {
+        <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200 mb-2">
+          <textarea [(ngModel)]="editTxt" rows="3" class="w-full p-2 rounded-lg border border-slate-300 text-sm"></textarea>
+          <div class="flex items-center justify-between">
+            <input type="file" accept="image/*" (change)="onEditFile($event)" class="text-xs">
+            <div class="flex gap-2">
+              <button (click)="editId = null" class="px-3 py-1 bg-slate-200 rounded-lg text-xs">Cancel</button>
+              <button (click)="saveEdit(p._id || p.id)" class="px-3 py-1 bg-blue-600 text-white rounded-lg text-xs">Save</button>
+            </div>
+          </div>
+        </div>
+      } @else {
+        @if (p.body) {
+          <p class="text-sm text-slate-800 whitespace-pre-line mb-3">{{ p.body }}</p>
+        }
+        @if (p.image) {
+          <img [src]="p.image" class="w-full max-h-80 object-cover rounded-xl mb-3" alt="post">
+        }
+      }
+
+      <div class="pt-2 border-t border-slate-100 flex justify-end">
+        <a [routerLink]="['/post', p._id || p.id]" class="text-xs text-blue-600 font-semibold hover:underline">
+          View Details & Comments →
+        </a>
+      </div>
+    </div>
+  }
+
+</div>
